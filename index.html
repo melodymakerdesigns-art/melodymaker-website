@@ -231,7 +231,7 @@ const HEROES = [
   { k: 'e', c: 'Rhett Nicholl', t: 'Trilogy', p: 0.76, alt: 'Still from Rhett Nicholl, Trilogy, directed by Melody Maker' },
   { k: 'g', c: 'Greentea Peng', t: 'Free My People', p: 0.471, alt: 'Still from Greentea Peng, Free My People, directed by Melody Maker' }
 ];
-const HERO = (() => { let last = -1; try { last = +localStorage.getItem('mm-hero'); } catch (e) {}
+const HERO = (() => { let last = -1; try { const v = localStorage.getItem('mm-hero'); if (v !== null) last = +v; } catch (e) {}
   let i = Math.floor(Math.random() * HEROES.length); if (HEROES.length > 1 && i === last) i = (i + 1) % HEROES.length;
   try { localStorage.setItem('mm-hero', i); } catch (e) {} return HEROES[i]; })();
 const pad = n => String(n).padStart(2, '0');
@@ -247,11 +247,13 @@ const FILMS = [
   { id: 'urban-decay-24hr-glaze', client: 'Urban Decay', title: '24hr Glaze', kind: 'Commercial', cat: 'bf', role: 'Client', vimeo: '969957903', short: 'Urban Decay, 24hr Glaze' },
   { id: 'greentea-peng-free-my-people', client: 'Greentea Peng', title: 'Free My People', kind: 'Music video', cat: 'mv', role: 'Artist', vimeo: '559914627', short: 'Greentea Peng, Free My People' },
   { id: 'bmw-nightride', client: 'BMW', title: 'Nightride ft. Nabihah Iqbal', kind: 'Commercial', cat: 'nar', role: 'Client', vimeo: '737504000', short: 'BMW, Nightride' },
+  { id: 'barney', client: '', title: 'Barney', kind: 'Short film', cat: 'nar', role: '', vimeo: '', short: 'Barney', extra: [['Runtime', '9 min 36 sec'], ['Format', '2.39:1']] },
   { id: 'loreal-glass-skin', client: 'L’Oréal Paris', title: 'Glass Skin', kind: 'Commercial', cat: 'bf', role: 'Client', vimeo: '1158872734', short: 'L’Oréal Paris, Glass Skin' },
   { id: 'rhett-nicholl-trilogy', client: 'Rhett Nicholl', title: 'Trilogy', kind: 'Music video', cat: 'mv', role: 'Artist', vimeo: '566303101', short: 'Rhett Nicholl, Trilogy' },
   { id: 'boybyboy-aw16', client: 'BOYbyBOY', title: 'AW16 ft. Charlie Barker', kind: 'Fashion film', cat: 'bf', role: 'Brand', vimeo: '226430591', short: 'BOYbyBOY, AW16' }
 ];
 
+const nm = f => f.client ? `${f.client}, ${f.title}` : f.title;
 const ph = (src, alt) => ({ src, alt });
 const SETS = [
   { name: 'Maybelline', kind: 'cel', sub: 'Sky High ft. NingNing', meta: 'Beauty stills', photos: [
@@ -302,6 +304,7 @@ const CDS = [
 ];
 const CDB = CDS.filter(s => !s.soon);
 const LIVE = /(^|\.)melodymaker\.co$|github\.io$/.test(location.hostname);
+if (LIVE) for (let i = FILMS.length - 1; i >= 0; i--) if (!FILMS[i].vimeo) FILMS.splice(i, 1);
 
 const CATS = [['all', 'All'], ['bf', 'Beauty & fashion'], ['mv', 'Music videos'], ['nar', 'Narrative']];
 const corners = '<i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>';
@@ -349,24 +352,24 @@ const views = {
 <div class="ttl pad"><h1>Film</h1>
 <div class="filters lbl" role="group" aria-label="Filter films">${CATS.map(([k, t]) => `<button type="button" data-filter="${k}" aria-pressed="${filter === k}">${t}</button>`).join('')}</div></div>
 <div class="grid pad">${list.map(f => `<a class="tile" href="#${f.id}" data-cur="View">
-<span class="frame"><img src="img/film/${f.id}.jpg" alt="Still from ${esc(f.client)}, ${esc(f.title)}" loading="lazy"><video class="hv" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" src="video/prev/${f.id}.mp4"></video><span class="gr" aria-hidden="true"></span>${frame}</span>
-<span class="cap"><span class="t"><b>${esc(f.client)}</b> — ${esc(f.title)}</span><span class="lbl">${esc(f.kind)}</span></span></a>`).join('')}</div>
+<span class="frame"><img src="img/film/${f.id}.jpg" alt="Still from ${esc(nm(f))}" loading="lazy"><video class="hv" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" src="video/prev/${f.id}.mp4"></video><span class="gr" aria-hidden="true"></span>${frame}</span>
+<span class="cap"><span class="t">${f.client ? `<b>${esc(f.client)}</b> — ${esc(f.title)}` : `<b>${esc(f.title)}</b>`}</span><span class="lbl">${esc(f.kind)}</span></span></a>`).join('')}</div>
 </main>
 ${ftr()}`;
   },
   project(i) {
     const f = FILMS[i], prev = FILMS[(i - 1 + FILMS.length) % FILMS.length], next = FILMS[(i + 1) % FILMS.length];
-    const rows = [['Director', 'Melody Maker'], [f.role, f.client], ['Type', f.kind], ...(f.extra || [])];
+    const rows = [['Director', 'Melody Maker'], ...(f.client ? [[f.role, f.client]] : []), ['Type', f.kind], ...(f.extra || [])];
     return `${hdr('film')}
 <main>
 <div class="pad"><div class="phero" id="ph" data-vimeo="${f.vimeo}">
-${LIVE ? '' : `<video id="vid" preload="metadata" playsinline src="video/${f.id}.mp4" aria-label="${esc(f.client)}, ${esc(f.title)}"></video>`}
-<button type="button" class="pov" id="pov" data-cur="Play" aria-label="Play ${esc(f.client)}, ${esc(f.title)}">
-<img src="img/hero/${f.id}.jpg" alt="Still from ${esc(f.client)}, ${esc(f.title)}"><span class="gr" aria-hidden="true"></span>
+${LIVE ? '' : `<video id="vid" preload="metadata" playsinline src="video/${f.id}.mp4" aria-label="${esc(nm(f))}"></video>`}
+<button type="button" class="pov" id="pov" data-cur="Play" aria-label="Play ${esc(nm(f))}">
+<img src="img/hero/${f.id}.jpg" alt="Still from ${esc(nm(f))}"><span class="gr" aria-hidden="true"></span>
 <span class="play lbl"><i>${playIcon(18)}</i>Play film</span></button>
 </div></div>
 <div class="pinfo pad">
-<div><p class="lbl">${esc(f.client)} · ${esc(f.kind)}</p><h1>${esc(f.title)}</h1></div>
+<div><p class="lbl">${f.client ? esc(f.client) + ' · ' : ''}${esc(f.kind)}</p><h1>${esc(f.title)}</h1></div>
 <div>${f.desc ? `<p class="desc">${esc(f.desc)}</p>` : ''}
 <dl class="cr">${rows.map(([k, v]) => `<dt class="lbl">${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
 </div>
