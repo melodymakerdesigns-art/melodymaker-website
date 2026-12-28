@@ -71,7 +71,7 @@ a:hover .fr,button:hover .fr,a:focus-visible .fr,button:focus-visible .fr{opacit
 .home{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#0b0b0b;color:#ffffff}
 .home .hw{position:absolute;inset:0;transform:scale(1.04)}
 .home .hw img,.home .hw video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.home .hw canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s ease}.home .hw canvas.on{opacity:1}
+.home .hw .lyrs{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}.home .hw .lyrs.on{opacity:1}.home .hw .lyrs img{will-change:transform}
 .home .shade{position:absolute;inset:0;background:rgba(0,0,0,.28)}
 .home .top{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:28px;padding-bottom:28px}
 .home .top nav{display:flex;align-items:center;gap:28px}
@@ -321,7 +321,7 @@ const strip = (cls, n) => `<span class="tw"><span class="ts ${cls}">${Array.from
 const views = {
   home() {
     return `<section class="home">
-<div class="hw" id="hero"><img src="img/hero/mahalia-jealous.jpg" alt="Still from Mahalia ft. Rico Nasty, Jealous, directed by Melody Maker"><canvas id="h3d" aria-hidden="true"></canvas></div>
+<div class="hw" id="hero"><img src="img/hero/mahalia-jealous.jpg" alt="Still from Mahalia ft. Rico Nasty, Jealous, directed by Melody Maker"><div class="lyrs" id="h3d" aria-hidden="true"></div></div>
 <div class="shade"></div><span class="gr" aria-hidden="true"></span>
 <div class="top pad lbl"><nav aria-label="Main"><a href="#film">Film</a><a href="#photography">Photography</a><a href="#creative-direction">Creative direction</a></nav>
 <a href="#info">Info</a></div>
@@ -550,47 +550,25 @@ if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)')
 const d3 = { mouse: false, mx: 0, my: 0, run: 0 };
 addEventListener('deviceorientation', e => { if (e.gamma == null) return; d3.tilt = true; d3.mx = Math.max(-1, Math.min(1, e.gamma / 25)); d3.my = Math.max(-1, Math.min(1, ((e.beta || 0) - 45) / 25)); });
 function start3D() {
-  const cv = $('#h3d'); if (!cv || still()) return;
+  /* two solid layers, her cut-out and the car behind her, moving at different speeds: nothing is stretched */
+  const box = $('#h3d'); if (!box || still()) return;
   const run = ++d3.run;
-  let gl = null;
-  try { gl = cv.getContext('webgl', { antialias: false, premultipliedAlpha: false }); } catch (e) {}
-  if (!gl) return;
-  const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
-  const pr = gl.createProgram();
-  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'));
-  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D im,dp;uniform vec2 off,sc;varying vec2 v;void main(){vec2 uv=(v-.5)*sc+.5;uv.y=1.-uv.y;float d=texture2D(dp,uv).r;vec2 q=uv+off*(d-.45);d=texture2D(dp,q).r;q=uv+off*(d-.45);gl_FragColor=texture2D(im,q);}'));
-  gl.linkProgram(pr);
-  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
-  gl.useProgram(pr);
-  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  const tex = (unit, img) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); };
-  Promise.all([load('img/hero/mahalia-jealous.jpg'), load('img/hero/mahalia-jealous-depth.png')]).then(([im, dp]) => {
-    if (run !== d3.run || !cv.isConnected) return;
-    tex(0, im); tex(1, dp);
-    gl.uniform1i(gl.getUniformLocation(pr, 'im'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'dp'), 1);
-    const uOff = gl.getUniformLocation(pr, 'off'), uSc = gl.getUniformLocation(pr, 'sc');
-    const ia = im.width / im.height;
-    let cx = 0, cy = 0, W = 0, H = 0;
+  const load = src => new Promise((ok, no) => { const i = new Image(); i.alt = ''; i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  Promise.all([load('img/hero/mahalia-bg.webp'), load('img/hero/mahalia-fg.webp')]).then(([bg, fg]) => {
+    if (run !== d3.run || !box.isConnected) return;
+    box.append(bg, fg);
+    let cx = 0, cy = 0;
     const t0 = performance.now();
     const frameFn = now => {
-      if (run !== d3.run || !cv.isConnected) return;
-      const r = Math.min(window.devicePixelRatio || 1, 1.5), w = Math.round(cv.clientWidth * r), h = Math.round(cv.clientHeight * r);
-      if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; gl.viewport(0, 0, w, h); }
-      const ca = w / h, z = 0.93;
-      gl.uniform2f(uSc, (ca > ia ? 1 : ca / ia) * z, (ca > ia ? ia / ca : 1) * z);
+      if (run !== d3.run || !box.isConnected) return;
       let tx, ty;
       if (d3.mouse || d3.tilt) { tx = d3.mx; ty = d3.my; }
       else { const t = (now - t0) / 1000; tx = Math.sin(t * 0.32) * 0.7; ty = Math.sin(t * 0.47) * 0.4; }
       cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
-      gl.uniform2f(uOff, -cx * 0.032, cy * 0.022);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      if (!cv.classList.contains('on')) cv.classList.add('on');
+      const k = box.clientWidth / 1440;
+      fg.style.transform = `translate3d(${(-cx * 14 * k).toFixed(2)}px,${(-cy * 8 * k).toFixed(2)}px,0)`;
+      bg.style.transform = `translate3d(${(cx * 4 * k).toFixed(2)}px,${(cy * 2.5 * k).toFixed(2)}px,0)`;
+      if (!box.classList.contains('on')) box.classList.add('on');
       requestAnimationFrame(frameFn);
     };
     requestAnimationFrame(frameFn);
