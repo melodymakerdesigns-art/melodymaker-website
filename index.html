@@ -207,12 +207,7 @@ a.phero:hover{text-decoration:none}a.phero img{width:100%;height:100%;object-fit
 @media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
 /* cursor and page fade */
 .curon,.curon *{cursor:none!important}
-.cur,.curl{position:fixed;left:0;top:0;z-index:200;pointer-events:none;visibility:hidden;will-change:transform}
-.cur{mix-blend-mode:difference}
-.cur::before{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#ffffff;transition:transform .35s var(--ease)}
-.cur.link::before{transform:scale(3.4)}.cur.label::before{transform:scale(0)}
-.curl span{position:absolute;left:-44px;top:-44px;width:88px;height:88px;border-radius:50%;background:rgba(17,17,17,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#ffffff;display:flex;align-items:center;justify-content:center;font:10px var(--mono);letter-spacing:.14em;text-transform:uppercase;transform:scale(0);transition:transform .35s var(--ease)}
-.curl.label span{transform:scale(1)}
+.curc{position:fixed;inset:0;width:100vw;height:100vh;z-index:200;pointer-events:none;mix-blend-mode:difference}
 .fade{position:fixed;inset:0;z-index:300;background:#0b0b0b;opacity:0;pointer-events:none}
 .fade.go{animation:fade .7s cubic-bezier(.4,0,.2,1)}
 @keyframes fade{from{opacity:1}to{opacity:0}}
@@ -221,8 +216,7 @@ a.phero:hover{text-decoration:none}a.phero img{width:100%;height:100%;object-fit
 <div id="app"></div>
 <div class="fb" id="fb" role="dialog" aria-modal="true" aria-label="Photographs" hidden></div>
 <img class="pv" id="pv" alt="" aria-hidden="true">
-<span class="cur" id="cur" aria-hidden="true"></span>
-<span class="curl" id="curl" aria-hidden="true"><span>View</span></span>
+<canvas class="curc" id="curc" aria-hidden="true"></canvas>
 <div class="fade" id="fade" aria-hidden="true"></div>
 
 <script>
@@ -523,29 +517,42 @@ document.addEventListener('keydown', e => {
 
 /* cursor, client stills, home parallax */
 let hero = null;
-const curEl = $('#cur'), curlEl = $('#curl'), curTxt = curlEl.firstElementChild, pvEl = $('#pv');
-const curReset = () => { curEl.className = 'cur'; curlEl.className = 'curl'; };
+const pvEl = $('#pv'), curCv = $('#curc');
+const curReset = () => {};
 const FORCE = /[?&]motion(=|&|$)/.test(location.search); if (FORCE) document.documentElement.classList.add('fm');
 const still = () => !FORCE && !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  /* arrow cursor that leaves fading copies of itself behind as it moves (inverts what is under it) */
   document.documentElement.classList.add('curon');
-  let x = null, y = 0, tx = 0, ty = 0, raf = 0, mode = '', label = '', pvSrc = '', hvOn = null;
-  const tick = () => {
-    const k = still() ? 1 : 0.2;
-    x += (tx - x) * k; y += (ty - y) * k;
-    const tr = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
-    curEl.style.transform = tr; curlEl.style.transform = tr;
-    if (pvSrc) { const px = x + 320 > window.innerWidth ? x - 304 : x + 24; pvEl.style.transform = `translate3d(${px.toFixed(1)}px,${(y - 80).toFixed(1)}px,0)`; }
-    raf = Math.abs(tx - x) > 0.2 || Math.abs(ty - y) > 0.2 ? requestAnimationFrame(tick) : 0;
+  const cx = curCv.getContext('2d');
+  let x = null, y = 0, tx = 0, ty = 0, raf = 0, pvSrc = '', hvOn = null, shown = false, hist = [], cw = 0, ch = 0;
+  const ECHO = 7, GAP = 70;
+  const fit = () => { const d = window.devicePixelRatio || 1; cw = innerWidth; ch = innerHeight; curCv.width = Math.round(cw * d); curCv.height = Math.round(ch * d); cx.setTransform(d, 0, 0, d, 0, 0); };
+  fit(); addEventListener('resize', () => { fit(); kick(); });
+  const arrow = (ax, ay, al) => { cx.globalAlpha = al; cx.beginPath(); cx.moveTo(ax, ay); cx.lineTo(ax, ay + 18); cx.lineTo(ax + 4.6, ay + 13.8); cx.lineTo(ax + 7.6, ay + 20.6); cx.lineTo(ax + 10.2, ay + 19.5); cx.lineTo(ax + 7.3, ay + 12.9); cx.lineTo(ax + 13, ay + 12.9); cx.closePath(); cx.fill(); };
+  const at = (now, age) => { for (let j = hist.length - 1; j >= 0; j--) if (now - hist[j].t >= age) return hist[j]; return hist[0]; };
+  const tick = now => {
+    raf = 0;
+    hist.push({ x: tx, y: ty, t: now });
+    while (hist.length > 2 && now - hist[1].t > ECHO * GAP + 120) hist.shift();
+    cx.clearRect(0, 0, cw, ch);
+    let moving = false;
+    if (shown) {
+      cx.fillStyle = '#ffffff';
+      for (let n = ECHO; n >= 1; n--) { const q = at(now, n * GAP); if (Math.abs(q.x - tx) > .5 || Math.abs(q.y - ty) > .5) { moving = true; arrow(q.x, q.y, (1 - n / (ECHO + 1)) * .5); } }
+      arrow(tx, ty, 1);
+    }
+    if (pvSrc) { const k = still() ? 1 : 0.2; x += (tx - x) * k; y += (ty - y) * k; const px = x + 320 > innerWidth ? x - 304 : x + 24; pvEl.style.transform = `translate3d(${px.toFixed(1)}px,${(y - 80).toFixed(1)}px,0)`; if (Math.abs(tx - x) > .2 || Math.abs(ty - y) > .2) moving = true; }
+    if (moving) raf = requestAnimationFrame(tick);
   };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  const hide = () => { shown = false; hist = []; pvSrc = ''; pvEl.className = 'pv'; kick(); };
   document.addEventListener('mousemove', e => {
     tx = e.clientX; ty = e.clientY; d3.mouse = true; d3.mx = tx / window.innerWidth * 2 - 1; d3.my = ty / window.innerHeight * 2 - 1;
     if (x === null) { x = tx; y = ty; }
     const t = e.target instanceof Element ? e.target : null;
-    const hit = t && t.closest('[data-cur]');
-    const m = hit ? 'label' : (t && t.closest('a, button, input') ? 'link' : 'dot');
-    const l = hit ? hit.dataset.cur : '';
-    if (m !== mode || l !== label) { mode = m; label = l; curEl.className = 'cur ' + m; curlEl.className = 'curl ' + m; if (l) curTxt.textContent = l; }
+    if (t && t.tagName === 'IFRAME') { hide(); return; }
+    if (!shown) { shown = true; hist = []; }
     const tile = t && t.closest('.tile');
     const hv = tile ? tile.querySelector('.hv') : null;
     if (hv !== hvOn) {
@@ -555,12 +562,11 @@ if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)')
     }
     const ci = t && t.closest('[data-pv]');
     const src = ci ? ci.dataset.pv : '';
-    if (src !== pvSrc) { pvSrc = src; if (src) pvEl.src = src; pvEl.className = src ? 'pv on' : 'pv'; }
-    curEl.style.visibility = 'visible'; curlEl.style.visibility = 'visible';
-    if (!raf) raf = requestAnimationFrame(tick);
+    if (src !== pvSrc) { pvSrc = src; if (src) { pvEl.src = src; x = tx; y = ty; } pvEl.className = src ? 'pv on' : 'pv'; }
+    kick();
   });
   document.addEventListener('mouseout', e => {
-    if (!e.relatedTarget) { curEl.style.visibility = 'hidden'; curlEl.style.visibility = 'hidden'; pvSrc = ''; pvEl.className = 'pv'; }
+    if (!e.relatedTarget || e.relatedTarget.tagName === 'IFRAME') hide();
   });
 }
 
