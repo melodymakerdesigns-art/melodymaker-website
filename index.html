@@ -86,6 +86,7 @@ a:hover .fr,button:hover .fr,a:focus-visible .fr,button:focus-visible .fr{opacit
 @keyframes hlpull{from{filter:blur(.18em)}18%{filter:blur(.15em)}30%{filter:blur(0)}35%{filter:blur(.05em)}40%{filter:blur(0)}84%{filter:blur(0)}100%{filter:blur(.18em)}}
 @media (prefers-reduced-motion:reduce){.hl .nm{animation:hlin 1.8s ease-out .3s 1 both!important}.hl .c{animation:hlcin 1.4s cubic-bezier(.2,.8,.2,1) .5s 1 both!important}}
 @keyframes hlin{from{filter:blur(.18em);opacity:.35}to{filter:blur(0);opacity:1}}
+html.fm .hl .c{animation:hlaf 5s cubic-bezier(.2,.8,.2,1) infinite!important}html.fm .hl .nm{animation:hlpull 5s ease-in-out infinite!important}
 @keyframes hlcin{from{transform:translate(var(--dx),var(--dy));opacity:.35}to{transform:none;opacity:1}}
 .psec h2{margin:0;padding-top:4px;padding-bottom:18px;display:flex;gap:14px;font-weight:400;color:var(--ink)}.psec h2 span{color:var(--grey)}
 .psec+.psec{margin-top:0}
@@ -508,7 +509,8 @@ document.addEventListener('keydown', e => {
 let hero = null;
 const curEl = $('#cur'), curlEl = $('#curl'), curTxt = curlEl.firstElementChild, pvEl = $('#pv');
 const curReset = () => { curEl.className = 'cur'; curlEl.className = 'curl'; };
-const still = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const FORCE = /[?&]motion(=|&|$)/.test(location.search); if (FORCE) document.documentElement.classList.add('fm');
+const still = () => !FORCE && !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   document.documentElement.classList.add('curon');
   let x = null, y = 0, tx = 0, ty = 0, raf = 0, mode = '', label = '', pvSrc = '', hvOn = null;
