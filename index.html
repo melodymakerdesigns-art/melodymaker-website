@@ -421,6 +421,8 @@ function render(first) {
     window.scrollTo(0, 0);
     fadeEl.classList.remove('go'); void fadeEl.offsetWidth; fadeEl.classList.add('go');
   }
+  /* a film opened after a click plays at once; a film page opened straight from a link waits for Play */
+  if (fi >= 0 && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) startFilm(false);
 }
 
 /* clicks: filters, photo sets, private form */
@@ -429,19 +431,24 @@ app.addEventListener('click', e => {
   if (fb) { filter = fb.dataset.filter; const y = window.scrollY; app.innerHTML = views.film(); window.scrollTo(0, y); return; }
   const sb = e.target.closest('[data-set]');
   if (sb) { openSet(+sb.dataset.set, sb, sb.dataset.book === 'cd' ? CDB : SETS); return; }
-  if (e.target.closest('#pov') && LIVE) {
-    const ph = $('#ph'), fr = document.createElement('iframe');
+  if (e.target.closest('#pov')) { startFilm(true); return; }
+});
+
+/* start the film on its page: straight away after a click, or from the Play button */
+function startFilm(fromButton) {
+  const ph = $('#ph'); if (!ph || ph.classList.contains('on')) return;
+  if (LIVE) {
+    const fr = document.createElement('iframe');
     fr.src = `https://player.vimeo.com/video/${ph.dataset.vimeo}?autoplay=1&title=0&byline=0&portrait=0&dnt=1`;
     fr.allow = 'autoplay; fullscreen; picture-in-picture'; fr.allowFullscreen = true; fr.title = 'Film player';
     ph.appendChild(fr); ph.classList.add('on'); curReset(); return;
   }
-  if (e.target.closest('#pov')) {
-    const v = $('#vid'), ph = $('#ph');
-    ph.classList.add('on'); v.controls = true; curReset();
-    const p = v.play(); if (p) p.catch(() => {});
-    v.focus({ preventScroll: true });
-  }
-});
+  const v = $('#vid'); if (!v) return;
+  ph.classList.add('on'); v.controls = true; curReset();
+  const p = v.play();
+  if (p) p.catch(() => { if (!fromButton) { ph.classList.remove('on'); v.controls = false; } });
+  if (fromButton) v.focus({ preventScroll: true });
+}
 app.addEventListener('submit', e => {
   if (e.target.id !== 'pwf') return;
   e.preventDefault();
