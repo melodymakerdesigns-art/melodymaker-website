@@ -260,15 +260,15 @@ const FILMS = [
 
 const ph = (src, alt) => ({ src, alt });
 const SETS = [
-  { name: 'L’Oréal Paris', kind: 'com', sub: 'EverPure · Glass Skin', meta: 'Film stills', cover: ph('img/set/loreal-cover.jpg', 'Close-up of a model’s face and curls from L’Oréal Paris EverPure'),
-    photos: [ph('img/hero/loreal-everpure.jpg', 'Still from L’Oréal Paris EverPure Hair Fragrance'), ph('img/hero/loreal-glass-skin.jpg', 'Still from L’Oréal Paris Glass Skin')] },
-  { name: 'Maybelline', kind: 'com', sub: 'Sky High ft. NingNing', meta: 'Beauty stills', photos: [
+  { name: 'Maybelline', kind: 'cel', sub: 'Sky High ft. NingNing', meta: 'Beauty stills', photos: [
     ph('img/set/mb-2765.jpg', 'NingNing applying Sky High mascara, looking into the lens'), ph('img/set/mb-2757.jpg', 'NingNing applying mascara, looking to the side'),
     ph('img/set/mb-2760.jpg', 'NingNing holding the mascara wand to her lashes'), ph('img/hero/maybelline-sky-high.jpg', 'Still from the Maybelline Sky High film in a city street')] },
-  { name: 'Bic', kind: 'com', sub: 'Soleil', meta: 'Campaign stills', pos: '30% 50%', photos: [
+  { name: 'L’Oréal Paris', kind: 'bea', sub: 'EverPure · Glass Skin', meta: 'Film stills', cover: ph('img/set/loreal-cover.jpg', 'Close-up of a model’s face and curls from L’Oréal Paris EverPure'),
+    photos: [ph('img/hero/loreal-everpure.jpg', 'Still from L’Oréal Paris EverPure Hair Fragrance'), ph('img/hero/loreal-glass-skin.jpg', 'Still from L’Oréal Paris Glass Skin')] },
+  { name: 'Bic', kind: 'bea', sub: 'Soleil', meta: 'Campaign stills', pos: '30% 50%', photos: [
     ph('img/set/bic-06.jpg', 'Woman in an orange knit reaching for a pink razor on a bathroom sink'), ph('img/set/bic-13.jpg', 'Woman in an orange towel shaving her leg in a green-tiled shower'),
     ph('img/hero/bic-party-on.jpg', 'Still from the Bic film, a woman lying on an orange quilt')] },
-  { name: 'Urban Decay', kind: 'com', sub: 'All Nighter', meta: 'Product stills', photos: [
+  { name: 'Urban Decay', kind: 'bea', sub: 'All Nighter', meta: 'Product stills', photos: [
     ph('img/set/ud-ha.jpg', 'Three pink All Nighter setting sprays covered in water droplets'), ph('img/set/ud-matcha.jpg', 'Three green All Nighter setting sprays covered in water droplets'),
     ph('img/set/ud-vitc.jpg', 'Three yellow All Nighter setting sprays covered in water droplets')] },
   { name: 'Mississippi', kind: 'per', sub: 'Personal · 35mm', meta: '35mm · Melody Maker', photos: [
@@ -381,7 +381,7 @@ ${ftr()}`;
     return `${hdr('photography')}
 <main>
 <div class="ttl pad"><h1>Photography</h1><p class="lbl">Campaigns and personal work · ${pad(SETS.length)} sets</p></div>
-${[['com', 'Commercial'], ['per', 'Personal']].map(([kind, title]) => { const list = SETS.map((s, k) => [s, k]).filter(([s]) => s.kind === kind); return `<section class="psec" aria-label="${title}"><h2 class="lbl pad">${title}<span>${pad(list.length)}</span></h2>
+${[['cel', 'Celebrity'], ['bea', 'Beauty'], ['per', 'Personal']].map(([kind, title]) => { const list = SETS.map((s, k) => [s, k]).filter(([s]) => s.kind === kind); return `<section class="psec" aria-label="${title}"><h2 class="lbl pad">${title}<span>${pad(list.length)}</span></h2>
 <div class="sets pad">${list.map(([s, k], n) => { const c = s.cover || s.photos[0]; return `<button type="button" class="set" data-set="${k}" data-cur="View" aria-label="Open the ${esc(s.name)} set, ${s.photos.length} photographs">
 <span class="cover"><img src="${c.src}" alt="${esc(c.alt)}" style="object-position:${s.pos || '50% 50%'}" loading="lazy">${frame}</span>
 <span class="row"><span class="nm">${esc(s.name)}</span><span class="lbl">${pad(n + 1)} — ${pad(s.photos.length)} photos</span></span>
