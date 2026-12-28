@@ -78,6 +78,14 @@ a:hover .fr,button:hover .fr,a:focus-visible .fr,button:focus-visible .fr{opacit
 .home .top a{padding:14px 0}
 .home .mark{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:18px;padding:0 24px 168px;text-align:center;pointer-events:none}
 .home .mark .logo{font-size:clamp(22px,4.3vw,58px);letter-spacing:.32em}
+.home .mark .hl{pointer-events:auto;color:inherit}
+.hl .c{animation:hlaf 5s cubic-bezier(.2,.8,.2,1) infinite}
+.hl .tl{--dx:-.7em;--dy:-.45em}.hl .tr{--dx:.7em;--dy:-.45em}.hl .bl{--dx:-.7em;--dy:.45em}.hl .br{--dx:.7em;--dy:.45em}
+.hl .nm{display:inline-block;animation:hlpull 5s ease-in-out infinite}
+@keyframes hlaf{from{transform:translate(var(--dx),var(--dy));opacity:.35}12%{transform:translate(var(--dx),var(--dy));opacity:1}26%{transform:none}84%{transform:none;opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:.35}}
+@keyframes hlpull{from{filter:blur(.18em)}18%{filter:blur(.15em)}30%{filter:blur(0)}35%{filter:blur(.05em)}40%{filter:blur(0)}84%{filter:blur(0)}100%{filter:blur(.18em)}}
+.psec h2{margin:0;padding-top:4px;padding-bottom:18px;display:flex;gap:14px;font-weight:400;color:var(--ink)}.psec h2 span{color:var(--grey)}
+.psec+.psec{margin-top:0}
 .home .mark p{margin:0;padding-left:.3em;letter-spacing:.3em}
 .home .bot{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px;padding-bottom:40px}
 .home .bot p{margin:0;font-size:13px;line-height:1.6;max-width:420px}
@@ -237,24 +245,24 @@ const FILMS = [
 
 const ph = (src, alt) => ({ src, alt });
 const SETS = [
-  { name: 'L’Oréal Paris', sub: 'EverPure · Glass Skin', meta: 'Film stills', cover: ph('img/set/loreal-cover.jpg', 'Close-up of a model’s face and curls from L’Oréal Paris EverPure'),
+  { name: 'L’Oréal Paris', kind: 'com', sub: 'EverPure · Glass Skin', meta: 'Film stills', cover: ph('img/set/loreal-cover.jpg', 'Close-up of a model’s face and curls from L’Oréal Paris EverPure'),
     photos: [ph('img/hero/loreal-everpure.jpg', 'Still from L’Oréal Paris EverPure Hair Fragrance'), ph('img/hero/loreal-glass-skin.jpg', 'Still from L’Oréal Paris Glass Skin')] },
-  { name: 'Maybelline', sub: 'Sky High ft. NingNing', meta: 'Beauty stills', photos: [
+  { name: 'Maybelline', kind: 'com', sub: 'Sky High ft. NingNing', meta: 'Beauty stills', photos: [
     ph('img/set/mb-2765.jpg', 'NingNing applying Sky High mascara, looking into the lens'), ph('img/set/mb-2757.jpg', 'NingNing applying mascara, looking to the side'),
     ph('img/set/mb-2760.jpg', 'NingNing holding the mascara wand to her lashes'), ph('img/hero/maybelline-sky-high.jpg', 'Still from the Maybelline Sky High film in a city street')] },
-  { name: 'Bic', sub: 'Soleil', meta: 'Campaign stills', pos: '30% 50%', photos: [
+  { name: 'Bic', kind: 'com', sub: 'Soleil', meta: 'Campaign stills', pos: '30% 50%', photos: [
     ph('img/set/bic-06.jpg', 'Woman in an orange knit reaching for a pink razor on a bathroom sink'), ph('img/set/bic-13.jpg', 'Woman in an orange towel shaving her leg in a green-tiled shower'),
     ph('img/hero/bic-party-on.jpg', 'Still from the Bic film, a woman lying on an orange quilt')] },
-  { name: 'Urban Decay', sub: 'All Nighter', meta: 'Product stills', photos: [
+  { name: 'Urban Decay', kind: 'com', sub: 'All Nighter', meta: 'Product stills', photos: [
     ph('img/set/ud-ha.jpg', 'Three pink All Nighter setting sprays covered in water droplets'), ph('img/set/ud-matcha.jpg', 'Three green All Nighter setting sprays covered in water droplets'),
     ph('img/set/ud-vitc.jpg', 'Three yellow All Nighter setting sprays covered in water droplets')] },
-  { name: 'Mississippi', sub: 'Personal · 35mm', meta: '35mm · Melody Maker', photos: [
+  { name: 'Mississippi', kind: 'per', sub: 'Personal · 35mm', meta: '35mm · Melody Maker', photos: [
     ph('img/photo/cowboy-car.jpg', 'Man in a white cowboy hat in front of a turquoise car'), ph('img/photo/fence.jpg', 'Child looking through a chain-link fence'),
     ph('img/photo/salon-night.jpg', 'A salon and barber shop lit up at night'), ph('img/photo/bluecar.jpg', 'Girl sitting in a tub beside a blue car'),
     ph('img/photo/neon-red.jpg', 'Woman in a slip dress under red neon lights'), ph('img/photo/neon-smoke.jpg', 'Man exhaling smoke under neon at night'),
     ph('img/photo/cowboy-night.jpg', 'Man in a white cowboy hat outside a store at night'), ph('img/photo/dice.jpg', 'Men playing dice in a car park at night'),
     ph('img/photo/turnaround.jpg', 'Turn around don’t drown road sign under a railway bridge at sunset')] },
-  { name: 'Moscow', sub: 'Personal · 35mm', meta: '35mm · Melody Maker', photos: [
+  { name: 'Moscow', kind: 'per', sub: 'Personal · 35mm', meta: '35mm · Melody Maker', photos: [
     ph('img/photo/huskies.jpg', 'Woman in a white fur coat with two huskies in the snow'), ph('img/photo/tapestry.jpg', 'Girl seated beneath a patterned rug with a toy tiger'),
     ph('img/photo/dinner.jpg', 'Friends at a dinner table under a patterned wall rug'), ph('img/photo/snow-hush.jpg', 'Man in a fur-hooded parka in falling snow'),
     ph('img/photo/bleached.jpg', 'Woman with bleached cropped hair against graffiti')] }
@@ -314,7 +322,7 @@ const views = {
 <div class="shade"></div><span class="gr" aria-hidden="true"></span>
 <div class="top pad lbl"><nav aria-label="Main"><a href="#film">Film</a><a href="#photography">Photography</a><a href="#creative-direction">Creative direction</a></nav>
 <a href="#info">Info</a></div>
-<div class="mark"><h1 class="logo" style="margin:0">Melody Maker${corners}</h1><p class="lbl">Director</p></div>
+<div class="mark"><h1 style="margin:0;font:inherit"><a href="#film" class="logo hl" data-cur="Films" aria-label="Melody Maker — see the films"><span class="nm">Melody Maker</span>${corners}</a></h1><p class="lbl">Director</p></div>
 <div class="bot pad">
 <div><p class="tc" aria-hidden="true">TC&#160;&#160;01:${strip('mm', 60)}:${strip('ss', 60)}:${strip('ff', 25)}</p>
 <p>Now playing — Mahalia ft. Rico Nasty, <i style="font-family:var(--serif);font-size:16px">Jealous</i></p></div>
@@ -358,10 +366,11 @@ ${ftr()}`;
     return `${hdr('photography')}
 <main>
 <div class="ttl pad"><h1>Photography</h1><p class="lbl">Campaigns and personal work · ${pad(SETS.length)} sets</p></div>
-<div class="sets pad">${SETS.map((s, k) => { const c = s.cover || s.photos[0]; return `<button type="button" class="set" data-set="${k}" data-cur="View" aria-label="Open the ${esc(s.name)} set, ${s.photos.length} photographs">
+${[['com', 'Commercial'], ['per', 'Personal']].map(([kind, title]) => { const list = SETS.map((s, k) => [s, k]).filter(([s]) => s.kind === kind); return `<section class="psec" aria-label="${title}"><h2 class="lbl pad">${title}<span>${pad(list.length)}</span></h2>
+<div class="sets pad">${list.map(([s, k], n) => { const c = s.cover || s.photos[0]; return `<button type="button" class="set" data-set="${k}" data-cur="View" aria-label="Open the ${esc(s.name)} set, ${s.photos.length} photographs">
 <span class="cover"><img src="${c.src}" alt="${esc(c.alt)}" style="object-position:${s.pos || '50% 50%'}" loading="lazy">${frame}</span>
-<span class="row"><span class="nm">${esc(s.name)}</span><span class="lbl">${pad(k + 1)} — ${pad(s.photos.length)} photos</span></span>
-<span class="sub">${esc(s.sub)}</span></button>`; }).join('')}</div>
+<span class="row"><span class="nm">${esc(s.name)}</span><span class="lbl">${pad(n + 1)} — ${pad(s.photos.length)} photos</span></span>
+<span class="sub">${esc(s.sub)}</span></button>`; }).join('')}</div></section>`; }).join('')}
 </main>
 ${ftr()}`;
   },
