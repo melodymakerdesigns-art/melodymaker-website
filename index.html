@@ -71,7 +71,7 @@ a:hover .fr,button:hover .fr,a:focus-visible .fr,button:focus-visible .fr{opacit
 .home{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#0b0b0b;color:#ffffff}
 .home .hw{position:absolute;inset:0;transform:scale(1.04)}
 .home .hw img,.home .hw video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.home .hw .lyrs{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}.home .hw .lyrs.on{opacity:1}.home .hw .lyrs img{will-change:transform}
+.home .hw canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s ease}.home .hw canvas.on{opacity:1}
 .home .shade{position:absolute;inset:0;background:rgba(0,0,0,.28)}
 .home .top{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:28px;padding-bottom:28px}
 .home .top nav{display:flex;align-items:center;gap:28px}
@@ -322,7 +322,7 @@ const strip = (cls, n) => `<span class="tw"><span class="ts ${cls}">${Array.from
 const views = {
   home() {
     return `<section class="home">
-<div class="hw" id="hero"><img src="img/hero/mahalia-jealous.jpg" alt="Still from Mahalia ft. Rico Nasty, Jealous, directed by Melody Maker"><div class="lyrs" id="h3d" aria-hidden="true"></div></div>
+<div class="hw" id="hero"><img src="img/hero/mahalia-jealous.jpg" alt="Still from Mahalia ft. Rico Nasty, Jealous, directed by Melody Maker"><canvas id="h3d" aria-hidden="true"></canvas></div>
 <div class="shade"></div><span class="gr" aria-hidden="true"></span>
 <div class="top pad lbl"><nav aria-label="Main"><a href="#film">Film</a><a href="#photography">Photography</a><a href="#creative-direction">Creative direction</a></nav>
 <a href="#info">Info</a></div>
@@ -552,25 +552,76 @@ if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)')
 const d3 = { mouse: false, mx: 0, my: 0, run: 0 };
 addEventListener('deviceorientation', e => { if (e.gamma == null) return; d3.tilt = true; d3.mx = Math.max(-1, Math.min(1, e.gamma / 25)); d3.my = Math.max(-1, Math.min(1, ((e.beta || 0) - 45) / 25)); });
 function start3D() {
-  /* two solid layers, her cut-out and the car behind her, moving at different speeds: nothing is stretched */
-  const box = $('#h3d'); if (!box || still()) return;
+  /* real 3D: her and the car are two surfaces built from a depth map; the camera turns a few degrees */
+  const cv = $('#h3d'); if (!cv || still()) return;
   const run = ++d3.run;
-  const load = src => new Promise((ok, no) => { const i = new Image(); i.alt = ''; i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  Promise.all([load('img/hero/mahalia-bg.webp'), load('img/hero/mahalia-fg.webp')]).then(([bg, fg]) => {
-    if (run !== d3.run || !box.isConnected) return;
-    box.append(bg, fg);
-    let cx = 0, cy = 0;
+  let gl = null;
+  try { gl = cv.getContext('webgl', { antialias: true, premultipliedAlpha: false, alpha: false }); } catch (e) {}
+  if (!gl) return;
+  const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec3 p;attribute vec2 t;uniform mat4 m;varying vec2 v;void main(){v=t;gl_Position=m*vec4(p,1.);}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D im;varying vec2 v;void main(){gl_FragColor=texture2D(im,v);}'));
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+  gl.useProgram(pr);
+  const aP = gl.getAttribLocation(pr, 'p'), aT = gl.getAttribLocation(pr, 't'), uM = gl.getUniformLocation(pr, 'm');
+  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  const tex = img => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); return t; };
+  Promise.all([load('img/hero/mahalia-bg.webp'), load('img/hero/mahalia-fg.webp'), load('img/hero/mahalia-depth.png')]).then(([bgI, fgI, dI]) => {
+    if (run !== d3.run || !cv.isConnected) return;
+    const A = bgI.width / bgI.height, F = 30 * Math.PI / 180, L = 0.5 / Math.tan(F / 2), S = 0.42;
+    const gw = dI.width, gh = dI.height, c2 = document.createElement('canvas'); c2.width = gw; c2.height = gh;
+    const cx2 = c2.getContext('2d'); cx2.drawImage(dI, 0, 0); const px = cx2.getImageData(0, 0, gw, gh).data;
+    /* build one surface: each point sits where the photo's camera saw it, so at rest it matches the photo exactly */
+    const mesh = ch => {
+      const pos = new Float32Array(gw * gh * 3), uv = new Float32Array(gw * gh * 2);
+      for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+        const k = j * gw + i, u = i / (gw - 1), w = j / (gh - 1), z = px[k * 4 + ch] / 255 * S, s = (L - z) / L;
+        pos[k * 3] = (u - 0.5) * A * s; pos[k * 3 + 1] = (0.5 - w) * s; pos[k * 3 + 2] = z; uv[k * 2] = u; uv[k * 2 + 1] = w;
+      }
+      const idx = new Uint16Array((gw - 1) * (gh - 1) * 6); let n = 0;
+      for (let j = 0; j < gh - 1; j++) for (let i = 0; i < gw - 1; i++) { const a = j * gw + i, b = a + 1, c = a + gw, d = c + 1; idx.set([a, c, b, b, c, d], n); n += 6; }
+      const bp = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+      const bt = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bt); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
+      const bi = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+      return { bp, bt, bi, n };
+    };
+    const car = mesh(1), her = mesh(0), tCar = tex(bgI), tHer = tex(fgI);
+    const draw = (o, t) => {
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.bindBuffer(gl.ARRAY_BUFFER, o.bp); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, o.bt); gl.enableVertexAttribArray(aT); gl.vertexAttribPointer(aT, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, o.bi); gl.drawElements(gl.TRIANGLES, o.n, gl.UNSIGNED_SHORT, 0);
+    };
+    const mul = (a, b) => { const r = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; r[i * 4 + j] = s; } return r; };
+    const pivot = 0.37 * S;
+    let cx = 0, cy = 0, W = 0, H = 0;
     const t0 = performance.now();
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     const frameFn = now => {
-      if (run !== d3.run || !box.isConnected) return;
+      if (run !== d3.run || !cv.isConnected) return;
+      const r = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * r), h = Math.round(cv.clientHeight * r);
+      if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; gl.viewport(0, 0, w, h); }
       let tx, ty;
       if (d3.mouse || d3.tilt) { tx = d3.mx; ty = d3.my; }
       else { const t = (now - t0) / 1000; tx = Math.sin(t * 0.32) * 0.7; ty = Math.sin(t * 0.47) * 0.4; }
-      cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
-      const k = box.clientWidth / 1440;
-      fg.style.transform = `translate3d(${(-cx * 14 * k).toFixed(2)}px,${(-cy * 8 * k).toFixed(2)}px,0)`;
-      bg.style.transform = `translate3d(${(cx * 4 * k).toFixed(2)}px,${(cy * 2.5 * k).toFixed(2)}px,0)`;
-      if (!box.classList.contains('on')) box.classList.add('on');
+      cx += (tx - cx) * 0.05; cy += (ty - cy) * 0.05;
+      /* the camera orbits her face by up to about 4 degrees */
+      const va = w / h, hh = Math.min(0.5, A / (2 * va)) / 1.07, f = 1 / (hh / L), n = 0.05, fr = 10;
+      const P = new Float32Array([f / va, 0, 0, 0, 0, f, 0, 0, 0, 0, (fr + n) / (n - fr), -1, 0, 0, 2 * fr * n / (n - fr), 0]);
+      const yaw = cx * 0.07, pit = cy * 0.04, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
+      const Ry = new Float32Array([cyw, 0, -syw, 0, 0, 1, 0, 0, syw, 0, cyw, 0, 0, 0, 0, 1]);
+      const Rx = new Float32Array([1, 0, 0, 0, 0, cp, sp, 0, 0, -sp, cp, 0, 0, 0, 0, 1]);
+      const T1 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -pivot, 1]);
+      const T2 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, pivot - L, 1]);
+      gl.uniformMatrix4fv(uM, false, mul(P, mul(T2, mul(Ry, mul(Rx, T1)))));
+      gl.clearColor(0.043, 0.043, 0.043, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      draw(car, tCar); draw(her, tHer);
+      if (!cv.classList.contains('on')) cv.classList.add('on');
       requestAnimationFrame(frameFn);
     };
     requestAnimationFrame(frameFn);
