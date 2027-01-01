@@ -268,6 +268,17 @@ const SETS = [
     ph('img/set/mah-03-o.webp', 'Silhouette dancing in a blue-lit room'), ph('img/set/mah-04-o.webp', 'Dancers behind glass in red light'),
     ph('img/set/mah-05-o.webp', 'Dancers in silhouette behind glass in pale blue light'), ph('img/set/mah-06-o.webp', 'Mahalia looking up in deep blue light'),
     ph('img/set/mah-07-o.webp', 'Close-up of a wide grin in blue light, from the Jealous film')] },
+  { name: 'BOYbyBOY', kind: 'fas', sub: 'Boy London · AW16', meta: 'Fashion stills', pos: '50% 30%', photos: [
+    ph('img/set/boy-1445.webp', 'Model with bleached curls holding roses to his face'), ph('img/set/boy-1380.webp', 'Model in a white cropped jacket and corset skirt in front of a carved gothic door'),
+    ph('img/set/boy-1494.webp', 'Model crouching on a cobbled street in a black quilted jacket'), ph('img/set/boy-1503.webp', 'Model in white holding a large bouquet'),
+    ph('img/set/boy-1411.webp', 'Model in a black quilted jacket leaning in a stone doorway'), ph('img/set/boy-1367.webp', 'Model in a white cropped jacket on a path between tombs'),
+    ph('img/set/boy-1417.webp', 'Model in a black quilted jacket facing the camera on a tree-lined cobbled path'), ph('img/set/boy-1392.webp', 'Close portrait of a model with a blonde fringe and white jacket'),
+    ph('img/set/boy-1482.webp', 'Model sitting on a kerb on a long cobbled street'), ph('img/set/boy-1508.webp', 'Model in white standing between tombs, framed by stone pillars'),
+    ph('img/set/boy-1448.webp', 'Full-length model in black with white trainers on a cobbled street'), ph('img/set/boy-1500.webp', 'Model in white with a bouquet among bare trees and crosses'),
+    ph('img/set/boy-1409.webp', 'Model in a black quilted jacket, head tilted back against an iron door'), ph('img/set/boy-1388.webp', 'Model in a white jacket looking over her shoulder by a gothic door'),
+    ph('img/set/boy-1434.webp', 'Model in a black quilted jacket looking down, tombs behind'), ph('img/set/boy-1511.webp', 'Model in a white skirt and jacket beside a family tomb'),
+    ph('img/set/boy-1454.webp', 'Model in black beneath gothic stone arches'), ph('img/set/boy-1391.webp', 'Model in a white jacket in profile beside a carved door'),
+    ph('img/set/boy-1524.webp', 'Model in white standing beside a stone cross'), ph('img/set/boy-1536.webp', 'Model in white, eyes closed, hand in her hair')] },
   { name: 'Jasmin Thompson', kind: 'cel', sub: 'Portraits', meta: 'Portraits', photos: [
     ph('img/set/jas-01-o.webp', 'Jasmin Thompson in a green cardigan at a polished table'), ph('img/set/jas-02-o.webp', 'Jasmin Thompson resting her head on a reflective table')] },
   { name: 'L’Oréal Paris', kind: 'bea', sub: 'EverPure', meta: 'Campaign stills', pos: '53% 50%', cover: ph('img/set/lor-01-o.webp', 'Model with long brown curls, from the L’Oréal Paris EverPure campaign'), photos: [
@@ -332,7 +343,7 @@ const playIcon = s => `<svg width="${s}" height="${s}" viewBox="0 0 26 26" aria-
 const chev = d => `<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="#ffffff" stroke-width="1"><path d="${d}"/></svg>`;
 
 let filter = 'all';
-const PCATS = [['all', 'All'], ['cel', 'Celebrity'], ['bea', 'Beauty'], ['per', 'Personal']];
+const PCATS = [['all', 'All'], ['cel', 'Celebrity'], ['bea', 'Beauty'], ['fas', 'Fashion'], ['per', 'Personal']];
 let pfilter = 'all';
 const PSETS = () => SETS.filter(s => pfilter === 'all' || s.kind === pfilter);
 let unlocked = false;
