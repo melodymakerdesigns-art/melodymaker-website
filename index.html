@@ -257,17 +257,36 @@ const FILMS = [
 const nm = f => f.client ? `${f.client}, ${f.title}` : f.title;
 const ph = (src, alt) => ({ src, alt });
 const SETS = [
-  { name: 'Maybelline', kind: 'cel', sub: 'Sky High ft. NingNing', meta: 'Beauty stills', photos: [
-    ph('img/set/mb-2765.jpg', 'NingNing applying Sky High mascara, looking into the lens'), ph('img/set/mb-2757.jpg', 'NingNing applying mascara, looking to the side'),
-    ph('img/set/mb-2760.jpg', 'NingNing holding the mascara wand to her lashes'), ph('img/hero/maybelline-sky-high.jpg', 'Still from the Maybelline Sky High film in a city street')] },
-  { name: 'L’Oréal Paris', kind: 'bea', sub: 'EverPure · Glass Skin', meta: 'Film stills', cover: ph('img/set/loreal-cover.jpg', 'Close-up of a model’s face and curls from L’Oréal Paris EverPure'),
-    photos: [ph('img/hero/loreal-everpure.jpg', 'Still from L’Oréal Paris EverPure Hair Fragrance'), ph('img/hero/loreal-glass-skin.jpg', 'Still from L’Oréal Paris Glass Skin')] },
+  { name: 'Maybelline', kind: 'cel', sub: 'Sky High ft. NingNing', meta: 'Campaign stills', cover: ph('img/set/mny-campaign-02.webp', 'NingNing leaning on a pink rollercoaster car above the city'), photos: [
+    ph('img/set/mny-campaign-01.webp', 'Finished Sky High campaign image: NingNing, the mascara and a pink rollercoaster over the city'), ph('img/set/mny-campaign-02.webp', 'NingNing leaning on a pink rollercoaster car above the city'),
+    ph('img/hero/maybelline-sky-high.jpg', 'Still from the Maybelline Sky High film in a city street')] },
+  { name: 'Mo Farah', kind: 'cel', sub: 'Portraits', meta: 'Portraits', pos: '50% 30%', cover: ph('img/set/mo-02.webp', 'Close portrait of Mo Farah in a blue top and black jacket'), photos: [
+    ph('img/set/mo-02.webp', 'Close portrait of Mo Farah in a blue top and black jacket'), ph('img/set/mo-01.webp', 'Mo Farah standing in a long black jacket and blue kit'),
+    ph('img/set/mo-03.webp', 'Mo Farah looking to the side in a long black jacket and purple kit')] },
+  { name: 'Mahalia', kind: 'cel', sub: 'Jealous ft. Rico Nasty', meta: 'Portrait and film stills', pos: '46% 50%', photos: [
+    ph('img/set/mah-01.webp', 'Mahalia in a black leather jacket against blue light'), ph('img/set/mah-02.webp', 'Mahalia in the back of a car at night'),
+    ph('img/set/mah-03.webp', 'Silhouette dancing in a blue-lit room'), ph('img/set/mah-04.webp', 'Dancers behind glass in red light'),
+    ph('img/set/mah-05.webp', 'Dancers in silhouette behind glass in pale blue light'), ph('img/set/mah-06.webp', 'Mahalia looking up in deep blue light'),
+    ph('img/set/mah-07.webp', 'Close-up of a wide grin in blue light, from the Jealous film')] },
+  { name: 'Jasmin Thompson', kind: 'cel', sub: 'Portraits', meta: 'Portraits', photos: [
+    ph('img/set/jas-01.webp', 'Jasmin Thompson in a green cardigan at a polished table'), ph('img/set/jas-02.webp', 'Jasmin Thompson resting her head on a reflective table')] },
+  { name: 'L’Oréal Paris', kind: 'bea', sub: 'EverPure · Glass Skin', meta: 'Campaign and film stills', pos: '46% 50%', cover: ph('img/set/lor-01.webp', 'Model with long brown curls, from the L’Oréal Paris EverPure campaign'), photos: [
+    ph('img/set/lor-01.webp', 'Model with long brown curls, from the L’Oréal Paris EverPure campaign'), ph('img/set/lor-02.webp', 'Model with blonde hair swept across her face'),
+    ph('img/set/lor-03.webp', 'Two models, one blonde and one with brown curls, side by side'),
+    ph('img/hero/loreal-everpure.jpg', 'Still from L’Oréal Paris EverPure Hair Fragrance'), ph('img/hero/loreal-glass-skin.jpg', 'Still from L’Oréal Paris Glass Skin')] },
+  { name: 'Maybelline New York', kind: 'bea', sub: 'Sky High · Studio', meta: 'Beauty stills', cover: ph('img/set/mny-cover.webp', 'Hansel holding the Sky High mascara beside her face'), photos: [
+    ph('img/set/mny-s01.webp', 'Hansel holding the Sky High mascara beside her face'),
+    ph('img/set/mny-s02.webp', 'NingNing looking over her shoulder, holding the Sky High mascara towards the camera'),
+    ph('img/set/mny-s03.webp', 'Hansel looking over her shoulder'),
+    ph('img/set/mny-s04.webp', 'NingNing holding the mascara wand beside her lashes'),
+    ph('img/set/mny-s05.webp', 'Hansel resting the Sky High mascara against her cheek'),
+    ph('img/set/mny-s06.webp', 'NingNing winking with a finger to her chin'),
+    ph('img/set/mny-s07.webp', 'Hansel in a grey knit top, chin raised'),
+    ph('img/set/mny-s08.webp', 'NingNing looking to the side, ponytail over her shoulder'),
+    ph('img/set/mny-s09.webp', 'NingNing with her hair blowing behind her')] },
   { name: 'Bic', kind: 'bea', sub: 'Soleil', meta: 'Campaign stills', pos: '30% 50%', photos: [
     ph('img/set/bic-06.jpg', 'Woman in an orange knit reaching for a pink razor on a bathroom sink'), ph('img/set/bic-13.jpg', 'Woman in an orange towel shaving her leg in a green-tiled shower'),
     ph('img/hero/bic-party-on.jpg', 'Still from the Bic film, a woman lying on an orange quilt')] },
-  { name: 'Urban Decay', kind: 'bea', sub: 'All Nighter', meta: 'Product stills', photos: [
-    ph('img/set/ud-ha.jpg', 'Three pink All Nighter setting sprays covered in water droplets'), ph('img/set/ud-matcha.jpg', 'Three green All Nighter setting sprays covered in water droplets'),
-    ph('img/set/ud-vitc.jpg', 'Three yellow All Nighter setting sprays covered in water droplets')] },
   { name: 'Mississippi', kind: 'per', sub: 'Personal · 35mm', meta: '35mm · Melody Maker', photos: [
     ph('img/photo/cowboy-car.jpg', 'Man in a white cowboy hat in front of a turquoise car'), ph('img/photo/fence.jpg', 'Child looking through a chain-link fence'),
     ph('img/photo/salon-night.jpg', 'A salon and barber shop lit up at night'), ph('img/photo/bluecar.jpg', 'Girl sitting in a tub beside a blue car'),
