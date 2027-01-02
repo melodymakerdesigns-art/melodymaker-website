@@ -237,23 +237,25 @@ const HERO = (() => { let last = -1; try { const v = localStorage.getItem('mm-he
 const pad = n => String(n).padStart(2, '0');
 
 const FILMS = [
+  { id: 'celestial-come-to-your-senses', client: 'Celestial Seasonings', title: 'Come To Your Senses', kind: 'Commercial', cat: 'nar', role: 'Client', vimeo: '1258996230', short: 'Celestial Seasonings, Come To Your Senses' },
   { id: 'p-valley', client: 'Starz', title: 'P Valley', kind: 'Title sequence', cat: 'nar', role: 'Client', vimeo: '395407313', short: 'Starz, P Valley',
     desc: 'The opening titles for the Starz series P Valley, shot on location in Mississippi on Mini DV and 16mm.', extra: [['Format', 'Mini DV and 16mm']] },
+  { id: 'oppo-shake', client: 'OPPO', title: 'Keep Stable In Motion', kind: 'Commercial', cat: 'nar', role: 'Client', vimeo: '392085824', short: 'OPPO, Keep Stable In Motion' },
   { id: 'maybelline-sky-high', client: 'Maybelline', title: 'Sky High ft. NingNing', kind: 'Commercial', cat: 'bf', role: 'Client', vimeo: '1064207033', short: 'Maybelline, Sky High' },
+  { id: 'urban-decay-24hr-glaze', client: 'Urban Decay', title: '24hr Glaze', kind: 'Commercial', cat: 'bf', role: 'Client', vimeo: '969957903', short: 'Urban Decay, 24hr Glaze' },
   { id: 'loreal-everpure', client: 'L’Oréal Paris', title: 'EverPure (Director’s Cut)', kind: 'Commercial', cat: 'bf', role: 'Client', vimeo: '1213286586', short: 'L’Oréal Paris, EverPure' },
-  { id: 'celestial-come-to-your-senses', client: 'Celestial Seasonings', title: 'Come To Your Senses', kind: 'Commercial', cat: 'nar', role: 'Client', vimeo: '1258996230', short: 'Celestial Seasonings, Come To Your Senses' },
+  { id: 'bmw-nightride', client: 'BMW', title: 'Nightride ft. Nabihah Iqbal', kind: 'Commercial', cat: 'nar', role: 'Client', vimeo: '737504000', short: 'BMW, Nightride' },
+  { id: 'logitech-luyang', client: 'Logitech', title: 'Luyang Zou, Creative Coder', kind: 'Commercial', cat: 'nar', role: 'Client', vimeo: '827592884', short: 'Logitech, Luyang Zou' },
+  { id: 'oppo-zoom', client: 'OPPO', title: 'Zoom In To Imagination', kind: 'Commercial', cat: 'nar', role: 'Client', vimeo: '392085940', short: 'OPPO, Zoom In To Imagination' },
   { id: 'mahalia-jealous', client: 'Mahalia ft. Rico Nasty', title: 'Jealous', kind: 'Music video', cat: 'mv', role: 'Artist', vimeo: '513331661', short: 'Mahalia, Jealous' },
   { id: 'revolut-anthony-joshua', client: 'Revolut', title: 'Anthony Joshua', kind: 'Commercial', cat: 'nar', role: 'Client', vimeo: '560120332', short: 'Revolut, Anthony Joshua' },
-  { id: 'bic-party-on', client: 'Bic', title: 'Party On', kind: 'Commercial', cat: 'bf', role: 'Client', vimeo: '1136499210', short: 'Bic, Party On' },
   { id: 'reiley-you', client: 'Reiley', title: 'YOU', kind: 'Music video', cat: 'mv', role: 'Artist', vimeo: '729662481', short: 'Reiley, YOU' },
-  { id: 'urban-decay-24hr-glaze', client: 'Urban Decay', title: '24hr Glaze', kind: 'Commercial', cat: 'bf', role: 'Client', vimeo: '969957903', short: 'Urban Decay, 24hr Glaze' },
-  { id: 'greentea-peng-free-my-people', client: 'Greentea Peng', title: 'Free My People', kind: 'Music video', cat: 'mv', role: 'Artist', vimeo: '559914627', short: 'Greentea Peng, Free My People' },
-  { id: 'bmw-nightride', client: 'BMW', title: 'Nightride ft. Nabihah Iqbal', kind: 'Commercial', cat: 'nar', role: 'Client', vimeo: '737504000', short: 'BMW, Nightride' },
-  { id: 'barney', client: '', title: 'Barney', kind: 'Short film', cat: 'nar', role: '', vimeo: '', short: 'Barney', extra: [['Runtime', '9 min 36 sec'], ['Format', '2.39:1']] },
+  { id: 'bic-party-on', client: 'Bic', title: 'Party On', kind: 'Commercial', cat: 'bf', role: 'Client', vimeo: '1136499210', short: 'Bic, Party On' },
   { id: 'loreal-glass-skin', client: 'L’Oréal Paris', title: 'Glass Skin', kind: 'Commercial', cat: 'bf', role: 'Client', vimeo: '1258966288', short: 'L’Oréal Paris, Glass Skin' },
-  { id: 'oppo-zoom', client: 'OPPO', title: 'Zoom In To Imagination', kind: 'Commercial', cat: 'nar', role: 'Client', vimeo: '392085940', short: 'OPPO, Zoom In To Imagination' },
+  { id: 'greentea-peng-free-my-people', client: 'Greentea Peng', title: 'Free My People', kind: 'Music video', cat: 'mv', role: 'Artist', vimeo: '559914627', short: 'Greentea Peng, Free My People' },
   { id: 'rhett-nicholl-trilogy', client: 'Rhett Nicholl', title: 'Trilogy', kind: 'Music video', cat: 'mv', role: 'Artist', vimeo: '566303101', short: 'Rhett Nicholl, Trilogy' },
-  { id: 'boybyboy-aw16', client: 'BOYbyBOY', title: 'AW16 ft. Charlie Barker', kind: 'Fashion film', cat: 'bf', role: 'Brand', vimeo: '226430591', short: 'BOYbyBOY, AW16' }
+  { id: 'boybyboy-aw16', client: 'BOYbyBOY', title: 'AW16 ft. Charlie Barker', kind: 'Fashion film', cat: 'bf', role: 'Brand', vimeo: '226430591', short: 'BOYbyBOY, AW16' },
+  { id: 'barney', client: '', title: 'Barney', kind: 'Short film', cat: 'nar', role: '', vimeo: '', short: 'Barney', extra: [['Runtime', '9 min 36 sec'], ['Format', '2.39:1']] },
 ];
 
 const nm = f => f.client ? `${f.client}, ${f.title}` : f.title;
@@ -261,7 +263,7 @@ const ph = (src, alt) => ({ src, alt });
 const SETS = [
   { name: 'Maybelline', kind: 'cel', sub: 'Sky High ft. NingNing', meta: 'Campaign stills', cover: ph('img/set/mny-campaign-02.webp', 'NingNing leaning on a pink rollercoaster car above the city'), photos: [
     ph('img/set/mny-campaign-01.webp', 'Finished Sky High campaign image: NingNing, the mascara and a pink rollercoaster over the city'), ph('img/set/mny-campaign-02.webp', 'NingNing leaning on a pink rollercoaster car above the city'),
-    ph('img/hero/maybelline-sky-high.jpg', 'Still from the Maybelline Sky High film in a city street')] },
+    ph('img/hero/maybelline-city-still.jpg', 'Still from the Maybelline Sky High film in a city street')] },
   { name: 'Mo Farah', kind: 'cel', sub: 'Portraits', meta: 'Portraits', pos: '50% 30%', cover: ph('img/set/mo-02-b.webp', 'Close portrait of Mo Farah in a blue top and black jacket'), photos: [
     ph('img/set/mo-02-b.webp', 'Close portrait of Mo Farah in a blue top and black jacket'), ph('img/set/mo-01-b.webp', 'Mo Farah standing in a long black jacket and blue kit'),
     ph('img/set/mo-03-b.webp', 'Mo Farah looking to the side in a long black jacket and purple kit')] },
@@ -299,7 +301,7 @@ const SETS = [
     ph('img/set/mny-s09.webp', 'NingNing with her hair blowing behind her')] },
   { name: 'Bic', kind: 'bea', sub: 'Soleil', meta: 'Campaign stills', pos: '30% 50%', photos: [
     ph('img/set/bic-06.jpg', 'Woman in an orange knit reaching for a pink razor on a bathroom sink'), ph('img/set/bic-13.jpg', 'Woman in an orange towel shaving her leg in a green-tiled shower'),
-    ph('img/hero/bic-party-on.jpg', 'Still from the Bic film, a woman lying on an orange quilt')] },
+    ph('img/hero/bic-bed-still.jpg', 'Still from the Bic film, a woman lying on an orange quilt')] },
   { name: 'Mississippi', kind: 'per', sub: 'Personal · 35mm', meta: '35mm · Melody Maker', photos: [
     ph('img/photo/cowboy-car.jpg', 'Man in a white cowboy hat in front of a turquoise car'), ph('img/photo/fence.jpg', 'Child looking through a chain-link fence'),
     ph('img/photo/salon-night.jpg', 'A salon and barber shop lit up at night'), ph('img/photo/bluecar.jpg', 'Girl sitting in a tub beside a blue car'),
